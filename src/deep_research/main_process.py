@@ -15,6 +15,8 @@ from datetime import datetime
 from typing import Any, Iterable, Optional, Tuple
 
 from dotenv import load_dotenv
+
+from deep_research.paths import get_project_root
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -39,8 +41,7 @@ DEFAULT_RECURSION_LIMIT = 15
 # --------------------------------------------------------------------------- #
 def load_env_file() -> bool:
     """Load environment variables from .env in project root or cwd."""
-    project_root = Path(__file__).parent.parent
-    env_file = project_root / ".env"
+    env_file = get_project_root() / ".env"
     if env_file.exists():
         load_dotenv(env_file)
         return True

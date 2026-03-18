@@ -1,11 +1,12 @@
 import os
-from pathlib import Path
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain.chat_models import init_chat_model
 
-# Load .env file from project root (parent of src directory)
-project_root = Path(__file__).parent.parent
+from deep_research.paths import get_project_root
+
+# Load .env from repository root
+project_root = get_project_root()
 env_file = project_root / ".env"
 if env_file.exists():
     load_dotenv(env_file)

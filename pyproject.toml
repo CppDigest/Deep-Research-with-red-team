@@ -27,8 +27,9 @@ dependencies = [
     "aiohttp>=3.9.0",
 ]
 
-[tool.setuptools]
-packages = ["deep_research"]
+[tool.setuptools.packages.find]
+where = ["src"]
 
-[tool.setuptools.package-dir]
-deep_research = "src"
+[tool.pylint.main]
+# So `deep_research` resolves to `src/deep_research/` when cwd is repo root
+init-hook = "import sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd() / 'src'))"

@@ -6,11 +6,14 @@ parameters, then runs ``execute_main_process`` and prints main vs cleaned
 report paths.
 
 Usage (from repo root):
-    python deep_research.py --query "Your research question..."
-    python deep_research.py --query-file path/to/query.txt
-    python deep_research.py --query-file query.md -o ./out --report-prefix my_topic
+    python run_deep_research.py --query "Your research question..."
+    python run_deep_research.py --query-file path/to/query.txt
+    python run_deep_research.py --query-file query.md -o ./out --report-prefix my_topic
 
 Requires editable install so imports resolve: ``pip install -e .``
+
+Note: This file is intentionally not named ``deep_research.py`` so it does not
+shadow the installed ``deep_research`` package.
 """
 
 from __future__ import annotations

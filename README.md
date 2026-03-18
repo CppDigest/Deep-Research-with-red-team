@@ -50,29 +50,28 @@ cp env.example .env
 | `MAX_TAVILY_SEARCHES` | Cap on Tavily searches per researcher (default `20`) |
 | `EVALUATOR_MODEL` | Model label used in pricing paths for the evaluator |
 
-Verify the installed package (run from a directory that does **not** contain the root file `deep_research.py`, or the name can clash with the CLI script):
+Verify the installed package from the **repository root**:
 
 ```bash
-cd ..
 python -c "import deep_research; print('OK')"
 ```
 
 ## Usage
 
-### General CLI (`deep_research.py`)
+### General CLI (`run_deep_research.py`)
 
 From the **repository root**, after `pip install -e .`:
 
 ```bash
-python deep_research.py --query "Your research question or brief..."
-python deep_research.py -q "Short question" -o ./reports/my_run --report-prefix my_topic
+python run_deep_research.py --query "Your research question or brief..."
+python run_deep_research.py -q "Short question" -o ./reports/my_run --report-prefix my_topic
 
 # Query from a file (UTF-8)
-python deep_research.py --query-file ./prompts/research_brief.md -o ./out
+python run_deep_research.py --query-file ./prompts/research_brief.md -o ./out
 
 # Optional
-python deep_research.py -f query.txt --task-name my_job --thread-id my_job --recursion-limit 15
-python deep_research.py -f query.txt --initial-report-file draft.md --preface-file notes.txt
+python run_deep_research.py -f query.txt --task-name my_job --thread-id my_job --recursion-limit 15
+python run_deep_research.py -f query.txt --initial-report-file draft.md --preface-file notes.txt
 ```
 
 **Flags:** `-q` / `--query`, `-f` / `--query-file`, `-o` / `--output-path` (default `reports/deep_research`), `--report-prefix`, `--task-name`, `--report-title`, `--thread-id`, `--recursion-limit`, `--initial-report-file`, `--preface-file`.
@@ -129,22 +128,16 @@ Async API: `run_main_process` in `deep_research.main_process` (same parameters a
 
 ```
 Deep_Research/
-├── deep_research.py          # CLI: arbitrary query / query file
+├── run_deep_research.py      # CLI: arbitrary query / query file
 ├── pyproject.toml            # Package metadata & dependencies (deep-research)
 ├── requirements.txt          # Mirror of main dependencies
 ├── env.example               # Environment template
 ├── install_dependencies.ps1  # Optional Windows helper
-├── src/                      # Installed as Python package `deep_research`
-│   ├── main_process.py       # run_main_process / execute_main_process
-│   ├── research_agent_full.py
-│   ├── research_agent.py
-│   ├── multi_agent_supervisor.py
-│   ├── red_team_evaluator.py
-│   ├── report_productor.py   # cleaned / fixed / summary reports
-│   ├── usage_tracker.py
-│   ├── pricing_calculator.py
-│   ├── model_config.py
-│   └── ...
+├── src/
+│   └── deep_research/        # Python package `deep_research`
+│       ├── main_process.py   # run_main_process / execute_main_process
+│       ├── research_agent_full.py
+│       └── ...
 ├── tasks/                    # Example / focused research scripts
 ├── data/                     # Optional inputs for some tasks
 ├── rules/                    # Project rules / prompts (if used)

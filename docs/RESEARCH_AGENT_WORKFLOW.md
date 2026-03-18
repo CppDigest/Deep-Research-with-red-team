@@ -36,28 +36,28 @@ END
 ## Detailed Stage Breakdown
 
 ### Stage 1: User Clarification (`clarify_with_user`)
-**File:** `src/research_agent_scope.py`
+**File:** `src/deep_research/research_agent_scope.py`
 
 - **Purpose:** Determines if user request has sufficient information
 - **Action:** Routes to research brief generation
 - **Output:** Command to proceed to `write_research_brief`
 
 ### Stage 2: Research Brief Generation (`write_research_brief`)
-**File:** `src/research_agent_scope.py`
+**File:** `src/deep_research/research_agent_scope.py`
 
 - **Purpose:** Transforms user conversation into structured research question
 - **Uses:** Structured output model (`ResearchQuestion`)
 - **Output:** Detailed research brief with scope and requirements
 
 ### Stage 3: Draft Report Generation (`write_draft_report`)
-**File:** `src/research_agent_scope.py`
+**File:** `src/deep_research/research_agent_scope.py`
 
 - **Purpose:** Creates initial draft report structure
 - **Uses:** Structured output model (`DraftReport`)
 - **Output:** Draft report outline
 
 ### Stage 4: Multi-Agent Supervisor (`supervisor_subgraph`)
-**File:** `src/multi_agent_supervisor.py`
+**File:** `src/deep_research/multi_agent_supervisor.py`
 
 This is the core research execution stage with two main nodes:
 
@@ -85,7 +85,7 @@ This is the core research execution stage with two main nodes:
   - Or if no tool calls are made
 
 #### 4c. Researcher Agent (`researcher_agent`)
-**File:** `src/research_agent.py`
+**File:** `src/deep_research/research_agent.py`
 
 Each `ConductResearch` call spawns a researcher agent that:
 
@@ -107,7 +107,7 @@ Each `ConductResearch` call spawns a researcher agent that:
 **Loop:** `llm_call` → `tool_node` → `llm_call` → ... → `compress_research`
 
 ### Stage 5: Main Report Generation (`main_report_generation`)
-**File:** `src/research_agent_full.py`
+**File:** `src/deep_research/research_agent_full.py`
 
 - **Purpose:** Generates final report from all research findings
 - **Handles:**
@@ -116,7 +116,7 @@ Each `ConductResearch` call spawns a researcher agent that:
 - **Output:** Main report content
 
 ### Stage 6: Finalization (`finalize_report`)
-**File:** `src/research_agent_full.py`
+**File:** `src/deep_research/research_agent_full.py`
 
 - **Purpose:** Validates and finalizes the report
 - **Steps:**
@@ -130,9 +130,9 @@ Each `ConductResearch` call spawns a researcher agent that:
 
 ### How Tavily is Used
 
-1. **Tool Definition:** `tavily_search` tool in `src/utils.py`
+1. **Tool Definition:** `tavily_search` tool in `src/deep_research/utils.py`
 2. **Called By:** Researcher agents during `tool_node` execution
-3. **Search Function:** `tavily_search_multiple()` in `src/utils.py`
+3. **Search Function:** `tavily_search_multiple()` in `src/deep_research/utils.py`
 4. **Tracking:** `tavily_search_count` in `ResearcherState` (tracked and enforced)
 
 ### Search Limit Configuration
@@ -140,28 +140,28 @@ Each `ConductResearch` call spawns a researcher agent that:
 **✅ IMPLEMENTED:** The Tavily search limit is now **enforced in code**!
 
 1. **Code Enforcement:**
-   - Location: `src/research_agent.py`, `tool_node()` function
+   - Location: `src/deep_research/research_agent.py`, `tool_node()` function
    - Limit: **10 Tavily searches** (default, configurable via environment variable)
    - Enforcement: Searches beyond the limit are skipped with a warning message
    - Status: ✅ **Fully implemented**
 
 2. **Configuration:**
    - Environment Variable: `MAX_TAVILY_SEARCHES` (default: 10)
-   - Location: `src/research_agent.py`, line 29
+   - Location: `src/deep_research/research_agent.py`, line 29
    - Can be set in `.env` file: `MAX_TAVILY_SEARCHES=10`
 
 3. **Prompt Integration:**
-   - Location: `src/prompts.py`, `research_agent_prompt`
+   - Location: `src/deep_research/prompts.py`, `research_agent_prompt`
    - Uses `{max_searches}` placeholder that matches code limit
    - Updated to use configurable limit instead of hardcoded "10"
 
 4. **State Tracking:**
-   - Location: `src/state_research.py`, line 31
+   - Location: `src/deep_research/state_research.py`, line 31
    - Field: `tavily_search_count: int`
    - Status: Tracked and used for limit enforcement
 
 5. **Results Per Search:**
-   - Location: `src/utils.py`, line 57
+   - Location: `src/deep_research/utils.py`, line 57
    - Parameter: `max_results: int = 3` (default 3 results per search)
    - This controls **results per query**, not total searches
 
@@ -181,14 +181,14 @@ MAX_TAVILY_SEARCHES=10
 2. **Default value:** If not set, defaults to 10 searches per researcher agent
 
 3. **How it works:**
-   - The limit is read at module load time in `src/research_agent.py`
+   - The limit is read at module load time in `src/deep_research/research_agent.py`
    - Each researcher agent has its own independent limit
    - When limit is reached, subsequent `tavily_search` calls are skipped
    - A warning message is returned to the agent explaining the limit was reached
 
 ### Method 2: Change Default in Code
 
-Edit `src/research_agent.py`, line 29:
+Edit `src/deep_research/research_agent.py`, line 29:
 ```python
 MAX_TAVILY_SEARCHES = int(os.getenv("MAX_TAVILY_SEARCHES", "10"))  # Change "10" to desired default
 ```
@@ -239,10 +239,10 @@ MAX_TAVILY_SEARCHES = int(os.getenv("MAX_TAVILY_SEARCHES", "10"))  # Change "10"
 
 ## Files Involved
 
-- `src/research_agent_full.py` - Main workflow orchestration
-- `src/research_agent_scope.py` - Scoping and brief generation
-- `src/multi_agent_supervisor.py` - Supervisor coordination
-- `src/research_agent.py` - Individual researcher agents
-- `src/utils.py` - Tavily search implementation
-- `src/prompts.py` - Prompt templates with search limits
-- `src/state_research.py` - State definitions including `tavily_search_count`
+- `src/deep_research/research_agent_full.py` - Main workflow orchestration
+- `src/deep_research/research_agent_scope.py` - Scoping and brief generation
+- `src/deep_research/multi_agent_supervisor.py` - Supervisor coordination
+- `src/deep_research/research_agent.py` - Individual researcher agents
+- `src/deep_research/utils.py` - Tavily search implementation
+- `src/deep_research/prompts.py` - Prompt templates with search limits
+- `src/deep_research/state_research.py` - State definitions including `tavily_search_count`
