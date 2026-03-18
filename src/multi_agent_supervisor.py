@@ -200,6 +200,7 @@ async def _execute_research_calls(
                     HumanMessage(content=tool_call["args"]["research_topic"])
                 ],
                 "research_topic": tool_call["args"]["research_topic"],
+                "tavily_search_count": 0,  # Initialize Tavily search counter
             }
         )
         for tool_call in conduct_research_calls
